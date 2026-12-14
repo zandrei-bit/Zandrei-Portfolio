@@ -175,9 +175,47 @@
                 if (c) c.textContent = n;
             });
 
+            // Sliding highlight behind the active button. It moves with `translate`
+            // (GPU) and only one absolutely-positioned element is resized, so nothing
+            // else on the page has to re-layout.
+            var pill = document.createElement('span');
+            pill.className = 'filter-pill';
+            pill.setAttribute('aria-hidden', 'true');
+            group.insertBefore(pill, group.firstChild);
+            group.classList.add('has-pill');
+            buttons.forEach(function (b, i) { b.style.setProperty('--i', i); });
+
+            function movePill(btn, animate) {
+                if (!animate) pill.classList.add('no-anim');
+                pill.style.width = btn.offsetWidth + 'px';
+                pill.style.height = btn.offsetHeight + 'px';
+                pill.style.translate = btn.offsetLeft + 'px ' + btn.offsetTop + 'px';
+                if (!animate) { void pill.offsetWidth; pill.classList.remove('no-anim'); return; }
+                pill.classList.remove('is-moving');
+                void pill.offsetWidth; // restart the shine
+                pill.classList.add('is-moving');
+            }
+            function activeBtn() { return $('.filter.is-active', group) || buttons[0]; }
+            movePill(activeBtn(), false);
+            // keep it in place when fonts load or the bar changes size
+            if (window.ResizeObserver) new ResizeObserver(function () { movePill(activeBtn(), false); }).observe(group);
+
+            // Buttons glide in the first time the bar scrolls into view
+            var seen = new IntersectionObserver(function (entries) {
+                if (!entries[0].isIntersecting) return;
+                group.classList.add('is-in');
+                seen.disconnect();
+            }, { threshold: 0.4 });
+            seen.observe(group);
+
             buttons.forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     var f = btn.getAttribute('data-filter');
+                    movePill(btn, true);
+                    if (group.scrollWidth > group.clientWidth) {
+                        // phones: the bar scrolls sideways, so bring the chosen button into view
+                        group.scrollTo({ left: btn.offsetLeft - (group.clientWidth - btn.offsetWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+                    }
                     grid.classList.toggle('is-filtered', f !== 'all');
                     // featured card uses a square cover, filtered cards use the wide one
                     $$('img[data-wide]', grid).forEach(function (img) {

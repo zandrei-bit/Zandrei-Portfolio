@@ -130,18 +130,30 @@ html.js .tilt.tilt.reveal.is-visible:hover, html.js .tilt.tilt.reveal.is-visible
 @keyframes rippleOut { to { transform: scale(32); opacity: 0; } }
 
 /* ---------- Contact panel: rotating border light ---------- */
-.contact-panel::before {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-    background: conic-gradient(from var(--angle, 0deg), transparent 0 55%, #7c6cff 70%, #22d3ee 80%, transparent 92%);
+.panel-ring {
+    position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    overflow: hidden; isolation: isolate;
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor; mask-composite: exclude;
-    animation: spin 7s linear infinite;
+}
+.panel-ring::before {
+    width: 160%; /* covers the corners of the wide panel while it turns */
+    background: conic-gradient(transparent 0 55%, #7c6cff 70%, #22d3ee 80%, transparent 92%);
+    animation-duration: 7s;
 }
 
-/* ---------- Pause background motion while a viewer is open ---------- */
-html.modal-open :is(.blob, .portrait-ring, .chip, .marquee-track, .gradient-text, .play),
-html.modal-open :is(.contact-panel, .play)::before,
-html.modal-open .pulse-dot::after { animation-play-state: paused; }
+/* ---------- GPU layers for things that move all the time ---------- */
+.marquee-track, .chip, .hero-canvas { will-change: transform; }
+.tilt:hover { will-change: transform; }
+.magnetic:hover { will-change: translate; }
+
+/* ---------- Pause background motion while a viewer is open or the hero is off-screen ---------- */
+html.modal-open :is(.blob, .chip, .marquee-track, .gradient-text, .play),
+html.modal-open :is(.portrait-ring, .panel-ring, .play)::before,
+html.modal-open .pulse-dot::after,
+html.hero-off :is(.blob, .chip, .hero .gradient-text),
+html.hero-off .portrait-ring::before,
+html.hero-off .pulse-dot::after { animation-play-state: paused; }
 html.modal-open .cursor-glow { opacity: 0; }
 
 /* ---------- Reduced motion ---------- */

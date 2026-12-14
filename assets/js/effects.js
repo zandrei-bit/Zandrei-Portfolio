@@ -185,7 +185,11 @@
         var later = function () { clearTimeout(t); t = setTimeout(resize, 150); };
         if (window.ResizeObserver) new ResizeObserver(later).observe(hero);
         else window.addEventListener('resize', later, { passive: true });
-        new IntersectionObserver(function (e) { visible = e[0].isIntersecting; update(); }).observe(hero);
+        new IntersectionObserver(function (e) {
+            visible = e[0].isIntersecting;
+            root.classList.toggle('hero-off', !visible); // pauses the hero's CSS loops too
+            update();
+        }).observe(hero);
         document.addEventListener('visibilitychange', update);
         document.addEventListener('modalchange', update);
         hero.addEventListener('pointermove', function (e) {
