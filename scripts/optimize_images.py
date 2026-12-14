@@ -8,6 +8,8 @@ for the lightbox / project viewer.
 from pathlib import Path
 from PIL import Image, ImageOps
 
+Image.MAX_IMAGE_PIXELS = None
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets" / "images"
 OUT = SRC / "optimized"
@@ -25,21 +27,24 @@ IMAGES = {
     "p-carpark": "530e3591-f774-4305-86f3-e8ea9fc87d55.jpg",
     "p-segment": "3fb927e9-5a78-45cc-8799-ab381cc00f04.jpg",
     "p-scheduler": "Screenshot 2026-03-05 191941.png",
-    # certificates
-    "c-appreciation-1": "Screenshot 2026-03-05 163554.png",
-    "c-appreciation-2": "img20250503_11313454.png",
-    "c-appreciation-3": "e3b40384-97c5-4e03-b9df-de0c554b55f3.jpg",
-    "c-completion-1": "Screenshot 2025-05-03 132503.png",
-    "c-recognition-1": "DUNQUEs.png",
-    "c-participation-1": "Screenshot 2026-03-05 182205.png",
-    "c-participation-2": "Screenshot 2025-05-08 202649.png",
-    "c-participation-3": "Screenshot 2026-03-05 182413.png",
-    "c-participation-4": "Dunque (1).png",
-    "c-participation-5": "cb9b4945d92af8e486d07d852202999f-91.png",
-    "c-participation-6": "DUNQUE.png",
-    "c-participation-7": "DUNQUEss.png",
-    "c-participation-8": "DUNQUEssss.jpg",
-    "c-participation-9": "zandrei.png",
+    # certificates (newest first within each category)
+    "c-recognition-compesa-creative-team": "DUNQUEs.png",
+    "c-appreciation-ai-workflows": "certificates/appreciation-ai-workflows-speaker.jpg",
+    "c-appreciation-game-dev-speaker": "Screenshot 2026-03-05 163554.png",
+    "c-appreciation-psite-2025": "img20250503_11313454.png",
+    "c-appreciation-ubdays-2024": "e3b40384-97c5-4e03-b9df-de0c554b55f3.jpg",
+    "c-completion-matlab-onramp": "Screenshot 2025-05-03 132503.png",
+    "c-participation-metawatt": "certificates/participation-metawatt.jpg",
+    "c-participation-ict-congress-2025": "certificates/participation-ict-congress-2025.jpg",
+    "c-participation-project-management": "Screenshot 2025-05-08 202649.png",
+    "c-participation-pcb-design": "DUNQUEss.png",
+    "c-participation-programmathon": "certificates/participation-programmathon.jpg",
+    "c-participation-charter-day": "certificates/participation-charter-day.jpg",
+    "c-participation-avr-assembly": "Dunque (1).png",
+    "c-participation-software-dev": "certificates/participation-software-dev-skillset.jpg",
+    "c-participation-ict-congress-2024": "zandrei.png",
+    "c-participation-cryptalk": "cb9b4945d92af8e486d07d852202999f-91.png",
+    "c-participation-portfolio-workshop": "DUNQUE.png",
 }
 
 SIZES = {"sm": (720, 76), "lg": (1800, 82)}

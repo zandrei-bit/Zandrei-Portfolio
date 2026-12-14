@@ -13,6 +13,9 @@
         var year = $('#year');
         if (year) year.textContent = new Date().getFullYear();
 
+        var total = $('#certTotal');
+        if (total) total.textContent = $$('.cert').length;
+
         initTheme();
         initNav();
         initScrollEffects();
@@ -163,6 +166,12 @@
             if (!grid) return;
             var items = Array.prototype.slice.call(grid.children);
             var buttons = $$('.filter', group);
+            buttons.forEach(function (b) {
+                var f = b.getAttribute('data-filter');
+                var n = items.filter(function (i) { return f === 'all' || i.getAttribute('data-cat') === f; }).length;
+                var c = $('.count', b);
+                if (c) c.textContent = n;
+            });
 
             buttons.forEach(function (btn) {
                 btn.addEventListener('click', function () {
@@ -262,7 +271,10 @@
                 cap.appendChild(s);
                 cap.appendChild(document.createTextNode(desc ? desc.textContent : ''));
             } else {
-                cap.textContent = (label ? label.textContent : '') + ' · ' + (index + 1) + ' of ' + list.length;
+                var t = document.createElement('strong');
+                t.textContent = el.getAttribute('data-title') || '';
+                cap.appendChild(t);
+                cap.appendChild(document.createTextNode((label ? label.textContent : '') + ' · ' + (index + 1) + ' of ' + list.length));
             }
             // Preload neighbours so next/prev feel instant
             [index + 1, index - 1].forEach(function (n) {
