@@ -186,6 +186,29 @@
             if (!grid) return;
             var items = Array.prototype.slice.call(grid.children);
             var buttons = $$('.filter', group);
+            // The featured card shows a square cover beside its text on wider screens.
+            // On phones (and when filtered) it is a normal stacked card, so it uses the wide one.
+            var current = 'all';
+            var phone = window.matchMedia('(max-width: 640px)');
+            function pickCovers() {
+                var square = current === 'all' && !phone.matches;
+                $$('img[data-wide]', grid).forEach(function (img) {
+                    var want = img.getAttribute(square ? 'data-square' : 'data-wide');
+                    if (img.getAttribute('src') !== want) img.src = want;
+                });
+            }
+            pickCovers();
+            if (phone.addEventListener) phone.addEventListener('change', pickCovers);
+
+            // On phones the bar scrolls sideways: fade the edge that has more buttons behind it
+            function edges() {
+                var max = group.scrollWidth - group.clientWidth;
+                group.classList.toggle('more-left', max > 1 && group.scrollLeft > 1);
+                group.classList.toggle('more-right', max > 1 && group.scrollLeft < max - 1);
+            }
+            group.addEventListener('scroll', edges, { passive: true });
+            window.addEventListener('resize', edges);
+            edges();
             buttons.forEach(function (b) {
                 var f = b.getAttribute('data-filter');
                 var n = items.filter(function (i) { return f === 'all' || i.getAttribute('data-cat') === f; }).length;
@@ -235,10 +258,8 @@
                         group.scrollTo({ left: btn.offsetLeft - (group.clientWidth - btn.offsetWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
                     }
                     grid.classList.toggle('is-filtered', f !== 'all');
-                    // featured card uses a square cover, filtered cards use the wide one
-                    $$('img[data-wide]', grid).forEach(function (img) {
-                        img.src = img.getAttribute(f === 'all' ? 'data-square' : 'data-wide');
-                    });
+                    current = f;
+                    pickCovers();
                     buttons.forEach(function (b) {
                         var on = b === btn;
                         b.classList.toggle('is-active', on);

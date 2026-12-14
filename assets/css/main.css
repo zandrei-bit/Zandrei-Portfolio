@@ -894,9 +894,13 @@ nav[aria-label="Primary"] { margin-left: auto; }
     .hero-visual { order: -1; }
     .portrait { width: min(72vw, 300px); }
     .chip { font-size: 12.5px; padding: 7px 11px; }
-    .chip-1 { left: -18%; }
-    .chip-2 { right: -18%; }
+    /* keep the bubbles on the photo's edge, clear of the screen edge */
+    .chip-1 { left: -9%; }
+    .chip-2 { right: -9%; }
+    .chip-3 { left: -4%; }
     .scroll-cue { display: none; }
+    /* a nearly solid bar on phones so text scrolling underneath doesn't show through */
+    .nav.is-scrolled { background: color-mix(in srgb, var(--bg) 92%, transparent); }
     .about-grid, .contact-panel { grid-template-columns: 1fr; gap: 36px; }
     .section { padding: 56px 0; }
 }
@@ -913,7 +917,7 @@ nav[aria-label="Primary"] { margin-left: auto; }
     .cert.is-featured .cert-title { font-size: 14px; }
     .cert-zoom { display: none; }
     .project.is-featured { grid-column: auto; flex-direction: column; }
-    .project.is-featured .project-media { flex: none; aspect-ratio: 16 / 10; }
+    .project.is-featured .project-media { flex: none; aspect-ratio: 16 / 10; min-height: 0; }
     .project.is-featured .project-body { padding: 22px 22px 24px; }
     .project.is-featured .project-title { font-size: 18.5px; }
     .facts { grid-template-columns: 1fr; }
@@ -922,6 +926,9 @@ nav[aria-label="Primary"] { margin-left: auto; }
     .hero-actions .btn { flex: 1 1 auto; }
     .filters { width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
     .filters::-webkit-scrollbar { display: none; }
+    .filters.more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+    .filters.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
+    .filters.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
     .filter { white-space: nowrap; }
     .modal-prev, .modal-next { display: none; } /* steps live in the info panel; swipe also works */
     .brand-name { display: none; }
