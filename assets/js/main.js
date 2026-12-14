@@ -79,6 +79,9 @@
         var sections = navLinks
             .map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
             .filter(Boolean);
+        // Watch the hero too, so no link stays highlighted when scrolling back to the top
+        var hero = document.getElementById('home');
+        if (hero) sections.push(hero);
         var io = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (!entry.isIntersecting) return;
