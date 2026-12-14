@@ -743,7 +743,8 @@ nav[aria-label="Primary"] { margin-left: auto; }
     background: linear-gradient(180deg, #121320, #0d0e17);
     border-left: 1px solid rgba(255, 255, 255, .08);
 }
-.viewer-text { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+/* No scrolling here: the slide-in animation briefly pushed text past the edge, which made a scrollbar flash */
+.viewer-text { flex: none; }
 .viewer-text.is-swap > * { animation: infoIn .5s var(--ease) both; }
 .viewer-text.is-swap > :nth-child(2) { animation-delay: .05s; }
 .viewer-text.is-swap > :nth-child(3) { animation-delay: .1s; }
@@ -764,26 +765,53 @@ nav[aria-label="Primary"] { margin-left: auto; }
 .v-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
 .v-tags li { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; color: #cfd2e6; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
 .viewer-actions { display: flex; align-items: center; gap: 8px; }
-.viewer-count { font-family: var(--mono); font-size: 13px; color: #8d91ad; margin-right: auto; }
+.viewer-count { font-family: var(--mono); font-size: 13px; color: #8d91ad; margin-right: auto; white-space: nowrap; }
 .viewer-count b { color: #fff; font-weight: 600; }
 .viewer-steps { display: flex; gap: 6px; }
 .mini-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; min-width: 34px; padding: 0 10px;
-    border-radius: 10px; font-size: 13px; font-weight: 600; color: #e9eaf3;
+    border-radius: 10px; font-size: 13px; font-weight: 600; color: #e9eaf3; white-space: nowrap;
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
     transition: background-color .25s, border-color .25s, scale .2s var(--ease);
 }
 .mini-btn .icon { width: 16px; height: 16px; }
 .mini-btn:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.22); }
 .mini-btn:active { scale: .94; }
-.viewer-text { flex: none; max-height: 52%; }
 .viewer-strip {
     flex: 1; min-height: 0; align-content: start;
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    overflow-y: auto; padding: 4px; margin: -4px; scrollbar-width: thin;
+    overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: -4px;
+    scrollbar-width: none; /* the fade at the bottom shows there is more */
     -webkit-mask-image: linear-gradient(#000 85%, transparent); mask-image: linear-gradient(#000 85%, transparent);
 }
 .viewer-actions { order: 3; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.07); padding-top: 16px; }
+/* ---- Full-size view inside the viewer ---- */
+.viewer-zoom {
+    position: absolute; inset: 0; z-index: 5;
+    display: grid; place-items: center; overflow: auto; overscroll-behavior: contain;
+    background: rgba(4, 4, 10, .97);
+    opacity: 0; transition: opacity .3s ease;
+}
+.viewer-zoom[hidden] { display: none; } /* otherwise the invisible layer blocks every click in the viewer */
+.viewer-zoom.is-open { opacity: 1; }
+.viewer-zoom:focus { outline: none; }
+.viewer-zoom img {
+    max-width: calc(100vw - 48px); max-height: calc(100svh - 48px);
+    cursor: zoom-in; box-shadow: 0 30px 80px -20px #000;
+    scale: .97; transition: scale .35s var(--ease);
+}
+.viewer-zoom.is-open img { scale: 1; }
+.viewer-zoom.is-zoomed { place-items: start; }
+.viewer-zoom.is-zoomed img { max-width: none; max-height: none; margin: 24px; cursor: zoom-out; }
+.viewer-zoom .zoom-close { position: fixed; top: 18px; right: 18px; }
+.zoom-hint {
+    position: fixed; left: 50%; bottom: 18px; translate: -50% 0;
+    padding: 8px 14px; border-radius: 999px; font-size: 13px; color: #d5d6e2;
+    background: rgba(20, 21, 32, .85); border: 1px solid rgba(255,255,255,.12);
+    pointer-events: none; transition: opacity .4s;
+}
+.viewer-zoom.is-zoomed .zoom-hint { opacity: 0; }
+.viewer-strip::-webkit-scrollbar { display: none; }
 .viewer-strip button {
     position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; scroll-snap-align: center;
     background: #1a1c29; border: 1px solid rgba(255,255,255,.1);
@@ -915,8 +943,10 @@ nav[aria-label="Primary"] { margin-left: auto; }
     .v-rule { margin-top: 10px; }
     .v-desc { margin-top: 10px; font-size: 13.5px; }
     .v-tags { margin-top: 10px; }
-    .viewer-text { max-height: none; flex: 1; }
+    .viewer-text { flex: none; }
     .viewer-strip { flex: none; display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 64px; overflow-x: auto; overflow-y: hidden; -webkit-mask-image: none; mask-image: none; }
+    .viewer-info { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .viewer-info::-webkit-scrollbar { display: none; }
     .viewer-actions { padding-top: 12px; }
 }
 

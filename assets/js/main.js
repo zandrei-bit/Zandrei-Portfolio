@@ -288,8 +288,11 @@
     function bindClose(modal, onClose) {
         $$('[data-close]', modal).forEach(function (el) { el.addEventListener('click', onClose); });
         modal.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') onClose();
             if (e.key === 'Tab') trapFocus(modal, e);
+        });
+        // on the document, so Esc still works after clicking a non-focusable part like the image
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modal.hidden && modal.classList.contains('is-open')) onClose();
         });
     }
     function trapFocus(modal, e) {
@@ -310,7 +313,10 @@
         var frameLabel = $('#viewerLabel');
         var text = $('#viewerText');
         var count = $('#viewerCount');
-        var openLink = $('#viewerOpen');
+        var openFull = $('#viewerOpen');
+        var zoom = $('#viewerZoom');
+        var zoomImg = $('#zoomImg');
+        var currentFull = '';
         var strip = $('#viewerStrip');
         if (!modal) return;
         var list = [], index = 0, token = 0, natural = null, kind = 'paper';
@@ -401,7 +407,7 @@
             text.classList.remove('is-swap'); void text.offsetWidth; text.classList.add('is-swap');
             var pad = function (n) { return (n < 10 ? '0' : '') + n; };
             count.innerHTML = '<b>' + pad(index + 1) + '</b> / ' + pad(list.length);
-            openLink.href = src;
+            currentFull = src;
             $$('button', strip).forEach(function (b, n) { b.classList.toggle('is-active', n === index); });
             var active = strip.children[index];
             // keep the active thumbnail in view (grid on desktop, single row on phones)
@@ -434,6 +440,45 @@
                 if (nb) (new Image()).src = nb.getAttribute('data-full');
             });
         }
+        // ---- Full-size view: shown on top of the viewer, never leaves the page ----
+        function zoomOpen() {
+            if (!currentFull) return;
+            zoomImg.src = currentFull;
+            zoomImg.alt = img.alt;
+            zoom.classList.remove('is-zoomed');
+            zoom.hidden = false;
+            void zoom.offsetWidth;
+            zoom.classList.add('is-open');
+            $('#zoomClose').focus({ preventScroll: true });
+        }
+        function zoomClose() {
+            if (zoom.hidden) return;
+            zoom.classList.remove('is-open');
+            setTimeout(function () { zoom.hidden = true; zoomImg.removeAttribute('src'); }, reduceMotion ? 0 : 300);
+            openFull.focus({ preventScroll: true });
+        }
+        openFull.addEventListener('click', zoomOpen);
+        $('#zoomClose').addEventListener('click', zoomClose);
+        zoom.addEventListener('click', function (e) { if (e.target === zoom) zoomClose(); });
+        // click the image to switch between "fit to screen" and actual size, keeping the clicked spot in view
+        zoomImg.addEventListener('click', function (e) {
+            var r = zoomImg.getBoundingClientRect();
+            var fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+            var on = zoom.classList.toggle('is-zoomed');
+            zoom.focus({ preventScroll: true });
+            if (on) {
+                var nr = zoomImg.getBoundingClientRect();
+                zoom.scrollLeft = fx * nr.width + 24 - e.clientX;
+                zoom.scrollTop = fy * nr.height + 24 - e.clientY;
+            }
+        });
+        // while the full-size view is open, Esc and the arrow keys belong to it
+        document.addEventListener('keydown', function (e) {
+            if (zoom.hidden) return;
+            if (e.key === 'Escape') { e.stopPropagation(); zoomClose(); }
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.stopPropagation();
+        }, true);
+
         function open(item, sel) {
             list = visible(sel);
             buildStrip();
@@ -455,7 +500,8 @@
         $$('[data-step]', modal).forEach(function (b) {
             b.addEventListener('click', function () { show(index + parseInt(b.getAttribute('data-step'), 10)); });
         });
-        modal.addEventListener('keydown', function (e) {
+        document.addEventListener('keydown', function (e) {
+            if (modal.hidden) return;
             if (e.key === 'ArrowRight') show(index + 1);
             if (e.key === 'ArrowLeft') show(index - 1);
         });
@@ -464,7 +510,7 @@
         var x0 = null;
         modal.addEventListener('touchstart', function (e) {
             // the thumbnail strip scrolls sideways on its own
-            x0 = strip.contains(e.target) ? null : e.touches[0].clientX;
+            x0 = strip.contains(e.target) || !zoom.hidden ? null : e.touches[0].clientX;
         }, { passive: true });
         modal.addEventListener('touchend', function (e) {
             if (x0 === null) return;
@@ -475,6 +521,7 @@
 
         bindClose(modal, function () {
             token++;
+            zoom.hidden = true; zoom.classList.remove('is-open'); zoomImg.removeAttribute('src');
             closeModal(modal, function () { img.removeAttribute('src'); natural = null; });
         });
     }

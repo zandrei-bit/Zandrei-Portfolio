@@ -607,12 +607,18 @@
                         <button class="mini-btn" data-step="-1" aria-label="Previous"><svg class="icon"><use href="#i-left"/></svg></button>
                         <button class="mini-btn" data-step="1" aria-label="Next"><svg class="icon"><use href="#i-right"/></svg></button>
                     </span>
-                    <a class="mini-btn viewer-open" id="viewerOpen" href="#" target="_blank" rel="noopener"><svg class="icon"><use href="#i-expand"/></svg>Full size</a>
+                    <button class="mini-btn viewer-open" id="viewerOpen" type="button"><svg class="icon"><use href="#i-expand"/></svg>Full size</button>
                 </div>
                 <div class="viewer-strip" id="viewerStrip" aria-label="All items"></div>
             </aside>
         </div>
         <button class="icon-btn modal-nav modal-next" data-step="1" aria-label="Next"><svg class="icon"><use href="#i-right"/></svg></button>
+        <!-- Full-size view: stays on this page -->
+        <div class="viewer-zoom" id="viewerZoom" tabindex="-1" hidden>
+            <img id="zoomImg" alt="">
+            <button class="icon-btn zoom-close" id="zoomClose" type="button" aria-label="Back to viewer"><svg class="icon"><use href="#i-x"/></svg></button>
+            <p class="zoom-hint">Click the image to zoom · Esc to go back</p>
+        </div>
     </div>
 
     <!-- Video player -->
