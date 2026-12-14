@@ -17,6 +17,21 @@
 
         var total = $('#certTotal');
         if (total) total.textContent = $$('.cert').length;
+        var projTotal = $('#projectTotal');
+        if (projTotal) projTotal.textContent = $$('.project').length;
+        var demoTotal = $('#demoTotal');
+        if (demoTotal) demoTotal.textContent = $$('.demo').length;
+
+        // Keep every filter's count in step with the items on the page
+        $$('.filters[data-filter-for]').forEach(function (bar) {
+            var grid = document.getElementById(bar.getAttribute('data-filter-for'));
+            if (!grid) return;
+            $$('.filter', bar).forEach(function (btn) {
+                var badge = $('.count', btn), cat = btn.getAttribute('data-filter');
+                if (!badge) return;
+                badge.textContent = cat === 'all' ? grid.children.length : $$('[data-cat="' + cat + '"]', grid).length;
+            });
+        });
 
         initTheme();
         initNav();
