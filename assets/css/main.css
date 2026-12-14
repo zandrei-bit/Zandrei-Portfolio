@@ -51,7 +51,8 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+html.modal-open { overflow: hidden; }
 body {
     margin: 0;
     font-family: var(--font);
@@ -569,11 +570,12 @@ nav[aria-label="Primary"] { margin-left: auto; }
 .modal {
     position: fixed; inset: 0; z-index: 300;
     display: grid; place-items: center; padding: 64px 80px;
-    opacity: 0; transition: opacity .35s var(--ease);
+    opacity: 0; transition: opacity .32s ease;
 }
 .modal[hidden] { display: none; }
 .modal.is-open { opacity: 1; }
-.modal-backdrop { position: absolute; inset: 0; background: rgba(5, 5, 12, .86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+/* Solid overlay: a full-screen backdrop blur had to re-blur the animated page every frame and caused stutter */
+.modal-backdrop { position: absolute; inset: 0; background: rgba(5, 5, 12, .93); }
 .modal .icon-btn { position: absolute; z-index: 2; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); color: #fff; width: 46px; height: 46px; }
 .modal-close { top: 18px; right: 18px; }
 .modal-prev { left: 18px; top: 50%; margin-top: -23px; }
@@ -581,15 +583,37 @@ nav[aria-label="Primary"] { margin-left: auto; }
 .modal-nav:hover { transform: scale(1.08); }
 .viewer-figure, .player-frame {
     position: relative; z-index: 1; margin: 0; max-width: min(1200px, 100%);
-    transform: translateY(20px) scale(.97); transition: transform .5s var(--ease);
+    transform: translateY(16px) scale(.98); transition: transform .45s var(--ease);
 }
 .modal.is-open .viewer-figure, .modal.is-open .player-frame { transform: none; }
-.viewer-figure img { max-height: calc(100svh - 160px); width: auto; margin-inline: auto; border-radius: 14px; box-shadow: 0 30px 80px -20px #000; transition: opacity .25s; }
-.viewer-figure img.is-loading { opacity: .3; }
+/* Fixed-size stage: the frame no longer jumps in size while an image loads */
+.viewer-figure { width: min(1200px, 100%); display: flex; flex-direction: column; align-items: center; }
+.viewer-stage { position: relative; width: 100%; height: calc(100svh - 200px); display: grid; place-items: center; }
+.viewer-stage img {
+    max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain;
+    border-radius: 14px; box-shadow: 0 24px 50px -20px #000;
+    transition: opacity .3s ease, transform .4s var(--ease);
+}
+.viewer-stage img:not([src]) { visibility: hidden; }
+.viewer-stage.is-loading img { opacity: 0; transform: scale(.985); }
+.spinner {
+    position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px;
+    border-radius: 50%; border: 3px solid rgba(255, 255, 255, .15); border-top-color: #fff;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease .15s;
+    animation: spinner .8s linear infinite;
+}
+.is-loading > .spinner { opacity: 1; }
+@keyframes spinner { to { transform: rotate(360deg); } }
 .viewer-figure figcaption, .player-frame p { margin-top: 16px; text-align: center; color: #d5d6e2; font-size: 15px; }
 .viewer-figure figcaption strong { display: block; color: #fff; font-size: 18px; margin-bottom: 4px; }
 .player-frame { width: min(1100px, 100%); }
-.player-frame video { width: 100%; max-height: calc(100svh - 160px); border-radius: 14px; background: #000; box-shadow: 0 30px 80px -20px #000; }
+.player-frame video {
+    display: block; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100svh - 200px); object-fit: contain;
+    border-radius: 14px; background: #000; box-shadow: 0 24px 50px -20px #000;
+    transition: opacity .3s ease;
+}
+.player-frame.is-loading video { opacity: .55; }
+.player-frame .spinner { top: calc(50% - 20px); }
 
 .toast {
     position: fixed; left: 50%; bottom: 28px; z-index: 400;

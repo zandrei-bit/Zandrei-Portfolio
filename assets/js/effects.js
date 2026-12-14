@@ -175,7 +175,7 @@
         }
 
         function update() {
-            var go = visible && !document.hidden;
+            var go = visible && !document.hidden && !root.classList.contains('modal-open');
             if (go && !running) { running = true; requestAnimationFrame(frame); }
             else if (!go) running = false;
         }
@@ -187,6 +187,7 @@
         else window.addEventListener('resize', later, { passive: true });
         new IntersectionObserver(function (e) { visible = e[0].isIntersecting; update(); }).observe(hero);
         document.addEventListener('visibilitychange', update);
+        document.addEventListener('modalchange', update);
         hero.addEventListener('pointermove', function (e) {
             var r = hero.getBoundingClientRect();
             mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;

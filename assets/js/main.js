@@ -217,21 +217,34 @@
 
     /* ---------- Modal helpers ---------- */
     var lastFocus = null;
+    var FADE_MS = reduceMotion ? 0 : 320; // keep in step with .modal transition in main.css
+
+    // Lock page scroll and tell effects.js to pause background animations.
+    // html has scrollbar-gutter: stable, so hiding the scrollbar no longer shifts the page.
+    function setPageLocked(on) {
+        root.classList.toggle('modal-open', on);
+        document.dispatchEvent(new CustomEvent('modalchange', { detail: on }));
+    }
     function openModal(modal) {
+        clearTimeout(modal._closeTimer);
         lastFocus = document.activeElement;
         modal.hidden = false;
-        document.body.style.overflow = 'hidden';
-        requestAnimationFrame(function () { modal.classList.add('is-open'); });
+        void modal.offsetWidth; // commit the starting state so the fade-in always plays
+        modal.classList.add('is-open');
+        setPageLocked(true);
         var close = $('.modal-close', modal);
         if (close) close.focus({ preventScroll: true });
     }
     function closeModal(modal, after) {
+        if (!modal.classList.contains('is-open')) return;
         modal.classList.remove('is-open');
-        document.body.style.overflow = '';
-        setTimeout(function () {
+        clearTimeout(modal._closeTimer);
+        modal._closeTimer = setTimeout(function () {
             modal.hidden = true;
+            // only unlock if no other viewer was opened in the meantime
+            if (!$('.modal.is-open')) setPageLocked(false);
             if (after) after();
-        }, reduceMotion ? 0 : 300);
+        }, FADE_MS);
         if (lastFocus) lastFocus.focus({ preventScroll: true });
     }
     function bindClose(modal, onClose) {
@@ -254,8 +267,9 @@
         var modal = $('#viewer');
         var img = $('#viewerImg');
         var cap = $('#viewerCaption');
+        var stage = $('#viewerStage');
         if (!modal) return;
-        var list = [], index = 0;
+        var list = [], index = 0, token = 0;
 
         function visible(sel) {
             return $$(sel).filter(function (el) { return !el.classList.contains('is-hidden'); });
@@ -264,10 +278,21 @@
             index = (i + list.length) % list.length;
             var el = list[index];
             var thumb = $('img', el);
-            img.classList.add('is-loading');
-            img.onload = function () { img.classList.remove('is-loading'); };
-            img.src = el.getAttribute('data-full');
-            img.alt = thumb ? thumb.alt : '';
+            var src = el.getAttribute('data-full');
+            var mine = ++token;
+
+            // Decode the full image off-screen first, then swap it in, so it never
+            // pops in half-drawn or at the wrong size.
+            stage.classList.add('is-loading');
+            var pre = new Image();
+            pre.src = src;
+            var ready = pre.decode ? pre.decode() : new Promise(function (res) { pre.onload = pre.onerror = res; });
+            ready.catch(function () {}).then(function () {
+                if (mine !== token) return; // user already moved to another image
+                img.src = src;
+                img.alt = thumb ? thumb.alt : '';
+                stage.classList.remove('is-loading');
+            });
             var title = $('.project-title', el);
             var desc = $('.project-desc', el);
             var label = $('.cert-label', el);
@@ -324,7 +349,10 @@
             x0 = null;
         });
 
-        bindClose(modal, function () { closeModal(modal, function () { img.src = 'data:,'; }); });
+        bindClose(modal, function () {
+            token++;
+            closeModal(modal, function () { img.removeAttribute('src'); });
+        });
     }
 
     /* ---------- Video player ---------- */
@@ -332,10 +360,13 @@
         var modal = $('#player');
         var video = $('#playerVideo');
         var title = $('#playerTitle');
+        var frame = $('.player-frame', modal);
         if (!modal) return;
 
+        video.addEventListener('loadeddata', function () { frame.classList.remove('is-loading'); });
         $$('.demo').forEach(function (btn) {
             btn.addEventListener('click', function () {
+                frame.classList.add('is-loading');
                 video.src = encodeURI(btn.getAttribute('data-video'));
                 title.textContent = btn.getAttribute('data-title');
                 openModal(modal);

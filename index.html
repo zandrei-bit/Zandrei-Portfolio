@@ -608,7 +608,10 @@
         <button class="icon-btn modal-close" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
         <button class="icon-btn modal-nav modal-prev" data-step="-1" aria-label="Previous"><svg class="icon"><use href="#i-left"/></svg></button>
         <figure class="viewer-figure">
-            <img id="viewerImg" src="data:," alt="">
+            <div class="viewer-stage" id="viewerStage">
+                <span class="spinner" aria-hidden="true"></span>
+                <img id="viewerImg" alt="">
+            </div>
             <figcaption id="viewerCaption"></figcaption>
         </figure>
         <button class="icon-btn modal-nav modal-next" data-step="1" aria-label="Next"><svg class="icon"><use href="#i-right"/></svg></button>
@@ -620,6 +623,7 @@
         <button class="icon-btn modal-close" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
         <div class="player-frame">
             <video id="playerVideo" controls playsinline preload="none"></video>
+            <span class="spinner" aria-hidden="true"></span>
             <p id="playerTitle"></p>
         </div>
     </div>

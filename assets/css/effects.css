@@ -138,6 +138,12 @@ html.js .tilt.tilt.reveal.is-visible:hover, html.js .tilt.tilt.reveal.is-visible
     animation: spin 7s linear infinite;
 }
 
+/* ---------- Pause background motion while a viewer is open ---------- */
+html.modal-open :is(.blob, .portrait-ring, .chip, .marquee-track, .gradient-text, .play),
+html.modal-open :is(.contact-panel, .play)::before,
+html.modal-open .pulse-dot::after { animation-play-state: paused; }
+html.modal-open .cursor-glow { opacity: 0; }
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
     .intro, .hero-canvas, .cursor-glow { display: none !important; }
