@@ -1,5 +1,7 @@
 # Zandrei Dunque — Portfolio
 
+**Live site: https://zandrei-bit.github.io/Zandrei-Portfolio/**
+
 Personal portfolio of **Zandrei Carl M. Dunque**, a Computer Engineering student from Tagbilaran City, Bohol, Philippines. I work where hardware meets software: web apps, sensor-driven IoT systems and desktop tools, plus video editing on the side.
 
 The site is a single page built from scratch with **HTML, CSS and JavaScript**. It has no framework and no build step.
@@ -77,7 +79,7 @@ python scripts/make_cert_small.py        # small certificate thumbnails
 
 ## Deploying
 
-The site deploys to Netlify as-is (`netlify.toml` publishes the repository root). Any static host also works.
+The site is published with **GitHub Pages** from the `main` branch, so every push updates the live site within a minute or two. The empty `.nojekyll` file makes Pages serve the files as they are. `netlify.toml` also lets it deploy to Netlify unchanged.
 
 ## Contact
 
