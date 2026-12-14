@@ -338,6 +338,7 @@
         var strip = $('#viewerStrip');
         if (!modal) return;
         var list = [], index = 0, token = 0, natural = null, kind = 'paper';
+        var SWAP_MS = reduceMotion ? 0 : 140; // keep in step with the fade-out in main.css
 
         var CAT_NAMES = { web: 'Web App', software: 'Software', hardware: 'Hardware & IoT' };
         // padding the frame adds around the image, per side (keep in step with main.css)
@@ -407,7 +408,7 @@
                 strip.appendChild(b);
             });
         }
-        function show(i) {
+        function show(i, instant) {
             index = (i + list.length) % list.length;
             var item = list[index];
             var thumb = $('img', item);
@@ -446,7 +447,10 @@
             var pre = new Image();
             pre.src = src;
             var ready = pre.decode ? pre.decode() : new Promise(function (res) { pre.onload = pre.onerror = res; });
-            ready.catch(function () {}).then(function () {
+            // Wait for the quick fade-out too, even when the image is already cached, so the
+            // frame never visibly snaps from one image's size to the next
+            var faded = new Promise(function (res) { setTimeout(res, instant ? 0 : SWAP_MS); });
+            Promise.all([ready.catch(function () {}), faded]).then(function () {
                 if (mine !== token) return; // user already moved to another image
                 kind = nextKind;
                 frame.className = 'vframe vframe--' + kind;
@@ -535,7 +539,7 @@
             openModal(modal);
             measured = '';
             lockTextHeight();
-            show(list.indexOf(item));
+            show(list.indexOf(item), true); // first image: no fade-out to wait for
         }
 
         $$('.project').forEach(function (el) {
