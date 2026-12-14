@@ -304,20 +304,112 @@
     function initViewer() {
         var modal = $('#viewer');
         var img = $('#viewerImg');
-        var cap = $('#viewerCaption');
         var stage = $('#viewerStage');
+        var sheet = $('#viewerSheet');
+        var frame = $('#viewerFrame');
+        var frameLabel = $('#viewerLabel');
+        var text = $('#viewerText');
+        var count = $('#viewerCount');
+        var openLink = $('#viewerOpen');
+        var strip = $('#viewerStrip');
         if (!modal) return;
-        var list = [], index = 0, token = 0;
+        var list = [], index = 0, token = 0, natural = null, kind = 'paper';
+
+        var CAT_NAMES = { web: 'Web App', software: 'Software', hardware: 'Hardware & IoT' };
+        // padding the frame adds around the image, per side (keep in step with main.css)
+        function framePad() {
+            var small = window.innerWidth <= 880;
+            if (kind === 'paper') return small ? 8 + 6 + 6 : 16 + 12 + 12;
+            if (kind === 'photo') return small ? 6 : 10;
+            return 0;
+        }
+        function barHeight() { return kind === 'browser' || kind === 'app' ? (window.innerWidth <= 880 ? 30 : 38) : 0; }
+
+        // Size the image to fit the stage exactly so the frame hugs it
+        function fit() {
+            if (!natural) return;
+            var cs = getComputedStyle(stage);
+            var w = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - framePad() * 2 - 2;
+            var h = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - framePad() * 2 - barHeight() - 2;
+            var scale = Math.min(w / natural.w, h / natural.h, 1.6);
+            img.style.width = Math.max(1, Math.floor(natural.w * scale)) + 'px';
+            img.style.height = Math.max(1, Math.floor(natural.h * scale)) + 'px';
+        }
+        if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
 
         function visible(sel) {
             return $$(sel).filter(function (el) { return !el.classList.contains('is-hidden'); });
         }
+        function el(tag, cls, txt) {
+            var n = document.createElement(tag);
+            if (cls) n.className = cls;
+            if (txt != null) n.textContent = txt;
+            return n;
+        }
+        function details(item) {
+            var isProject = item.classList.contains('project');
+            var cat = item.getAttribute('data-cat');
+            var frag = document.createDocumentFragment();
+            var labelEl = $('.cert-label', item);
+            frag.appendChild(el('span', 'v-chip', isProject ? CAT_NAMES[cat] : (labelEl ? labelEl.textContent : cat)));
+            if (!isProject) frag.appendChild(el('span', 'v-kind', 'Certificate of ' + (labelEl ? labelEl.textContent : '')));
+            var h = el('h2', 'v-title', isProject ? $('.project-title', item).textContent : item.getAttribute('data-title'));
+            h.id = 'viewerTitle';
+            frag.appendChild(h);
+            var rule = el('span', 'v-rule'); rule.appendChild(el('i')); rule.appendChild(el('i'));
+            frag.appendChild(rule);
+            if (isProject) {
+                frag.appendChild(el('p', 'v-desc', $('.project-desc', item).textContent));
+                var tags = el('ul', 'v-tags');
+                $$('.stack li', item).forEach(function (li) { tags.appendChild(el('li', null, li.textContent)); });
+                frag.appendChild(tags);
+            }
+            return frag;
+        }
+        function buildStrip() {
+            strip.innerHTML = '';
+            list.forEach(function (item, i) {
+                var b = el('button', item.classList.contains('cert') ? 'is-cert' : '');
+                b.setAttribute('data-cat', item.getAttribute('data-cat'));
+                var thumb = $('img', item);
+                var t = el('img');
+                t.src = thumb.currentSrc || thumb.src;
+                t.alt = '';
+                t.loading = 'lazy';
+                b.appendChild(t);
+                var name = $('.project-title', item);
+                b.setAttribute('aria-label', 'Show ' + (name ? name.textContent : item.getAttribute('data-title')));
+                b.addEventListener('click', function () { show(i); });
+                strip.appendChild(b);
+            });
+        }
         function show(i) {
             index = (i + list.length) % list.length;
-            var el = list[index];
-            var thumb = $('img', el);
-            var src = el.getAttribute('data-full');
+            var item = list[index];
+            var thumb = $('img', item);
+            var src = item.getAttribute('data-full');
             var mine = ++token;
+            var isProject = item.classList.contains('project');
+
+            // colours + frame style for this item
+            sheet.setAttribute('data-cat', item.getAttribute('data-cat'));
+            var nextKind = isProject ? (item.getAttribute('data-frame') || 'photo') : 'paper';
+
+            // text panel
+            text.innerHTML = '';
+            text.appendChild(details(item));
+            text.classList.remove('is-swap'); void text.offsetWidth; text.classList.add('is-swap');
+            var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+            count.innerHTML = '<b>' + pad(index + 1) + '</b> / ' + pad(list.length);
+            openLink.href = src;
+            $$('button', strip).forEach(function (b, n) { b.classList.toggle('is-active', n === index); });
+            var active = strip.children[index];
+            // keep the active thumbnail in view (grid on desktop, single row on phones)
+            if (active) strip.scrollTo({
+                left: active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2,
+                top: active.offsetTop - (strip.clientHeight - active.offsetHeight) / 2,
+                behavior: reduceMotion ? 'auto' : 'smooth'
+            });
 
             // Decode the full image off-screen first, then swap it in, so it never
             // pops in half-drawn or at the wrong size.
@@ -327,35 +419,26 @@
             var ready = pre.decode ? pre.decode() : new Promise(function (res) { pre.onload = pre.onerror = res; });
             ready.catch(function () {}).then(function () {
                 if (mine !== token) return; // user already moved to another image
+                kind = nextKind;
+                frame.className = 'vframe vframe--' + kind;
+                frameLabel.textContent = item.getAttribute('data-label') || '';
+                natural = { w: pre.naturalWidth || 1600, h: pre.naturalHeight || 1000 };
+                fit();
                 img.src = src;
                 img.alt = thumb ? thumb.alt : '';
                 stage.classList.remove('is-loading');
             });
-            var title = $('.project-title', el);
-            var desc = $('.project-desc', el);
-            var label = $('.cert-label', el);
-            cap.innerHTML = '';
-            if (title) {
-                var s = document.createElement('strong');
-                s.textContent = title.textContent;
-                cap.appendChild(s);
-                cap.appendChild(document.createTextNode(desc ? desc.textContent : ''));
-            } else {
-                var t = document.createElement('strong');
-                t.textContent = el.getAttribute('data-title') || '';
-                cap.appendChild(t);
-                cap.appendChild(document.createTextNode((label ? label.textContent : '') + ' · ' + (index + 1) + ' of ' + list.length));
-            }
             // Preload neighbours so next/prev feel instant
             [index + 1, index - 1].forEach(function (n) {
                 var nb = list[(n + list.length) % list.length];
                 if (nb) (new Image()).src = nb.getAttribute('data-full');
             });
         }
-        function open(el, sel) {
+        function open(item, sel) {
             list = visible(sel);
+            buildStrip();
             openModal(modal);
-            show(list.indexOf(el));
+            show(list.indexOf(item));
         }
 
         $$('.project').forEach(function (el) {
@@ -379,7 +462,10 @@
 
         // Swipe on touch devices
         var x0 = null;
-        modal.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+        modal.addEventListener('touchstart', function (e) {
+            // the thumbnail strip scrolls sideways on its own
+            x0 = strip.contains(e.target) ? null : e.touches[0].clientX;
+        }, { passive: true });
         modal.addEventListener('touchend', function (e) {
             if (x0 === null) return;
             var dx = e.changedTouches[0].clientX - x0;
@@ -389,7 +475,7 @@
 
         bindClose(modal, function () {
             token++;
-            closeModal(modal, function () { img.removeAttribute('src'); });
+            closeModal(modal, function () { img.removeAttribute('src'); natural = null; });
         });
     }
 
