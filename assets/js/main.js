@@ -398,7 +398,8 @@
                 b.setAttribute('data-cat', item.getAttribute('data-cat'));
                 var thumb = $('img', item);
                 var t = el('img');
-                t.src = thumb.currentSrc || thumb.src;
+                // the featured card may show a square crop; the strip always uses the wide thumbnail
+                t.src = thumb.getAttribute('data-wide') || thumb.currentSrc || thumb.src;
                 t.alt = '';
                 t.loading = 'lazy';
                 b.appendChild(t);
