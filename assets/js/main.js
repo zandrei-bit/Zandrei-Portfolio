@@ -6,6 +6,8 @@
     root.classList.add('js');
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Extra wait while the first-visit intro plays (see effects.css)
+    var introDelay = root.classList.contains('no-intro') ? 0 : 1100;
     var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
     var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
 
@@ -137,7 +139,7 @@
                     if (t < 1) requestAnimationFrame(tick);
                 })(start);
             });
-        }, 650);
+        }, 750 + introDelay);
     }
 
     /* ---------- Typing effect ---------- */
@@ -156,7 +158,7 @@
             else if (deleting && c === 0) { deleting = false; w = (w + 1) % words.length; delay = 350; }
             setTimeout(step, delay);
         }
-        setTimeout(step, 2600);
+        setTimeout(step, 2800 + introDelay);
     }
 
     /* ---------- Filters (projects + certificates) ---------- */
@@ -176,6 +178,11 @@
             buttons.forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     var f = btn.getAttribute('data-filter');
+                    grid.classList.toggle('is-filtered', f !== 'all');
+                    // featured card uses a square cover, filtered cards use the wide one
+                    $$('img[data-wide]', grid).forEach(function (img) {
+                        img.src = img.getAttribute(f === 'all' ? 'data-square' : 'data-wide');
+                    });
                     buttons.forEach(function (b) {
                         var on = b === btn;
                         b.classList.toggle('is-active', on);

@@ -19,6 +19,11 @@
             if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', t);
             document.documentElement.classList.add('js');
+            try {
+                if (sessionStorage.getItem('introSeen') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    document.documentElement.classList.add('no-intro');
+                }
+            } catch (e) { document.documentElement.classList.add('no-intro'); }
         })();
     </script>
 
@@ -27,7 +32,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="assets/images/optimized/profile.webp" fetchpriority="high">
     <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/effects.css">
     <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/effects.js" defer></script>
 </head>
 <body>
     <!-- Icon sprite -->
@@ -59,6 +66,16 @@
             <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
         </defs>
     </svg>
+
+    <div class="intro" id="intro" aria-hidden="true">
+        <div class="intro-inner">
+            <div class="intro-logo">
+                <span class="brand-mark">Z</span>
+                <span class="intro-name"><span style="--i:0">Z</span><span style="--i:1">a</span><span style="--i:2">n</span><span style="--i:3">d</span><span style="--i:4">r</span><span style="--i:5">e</span><span style="--i:6">i</span><span class="accent" style="--i:7">.</span></span>
+            </div>
+            <span class="intro-line"></span>
+        </div>
+    </div>
 
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -148,7 +165,6 @@
                     </div>
                 </div>
             </div>
-            <a href="#about" class="scroll-cue" aria-label="Scroll to About section"><span></span></a>
         </section>
 
         <!-- TECH MARQUEE -->
@@ -230,8 +246,8 @@
                 </header>
 
                 <div class="project-grid" id="projectGrid">
-                    <article class="project reveal" data-cat="hardware" data-full="assets/images/optimized/p-fire-alarm-lg.webp" tabindex="0">
-                        <div class="project-media"><img src="assets/images/optimized/p-fire-alarm-sm.webp" alt="Fire alarm system prototype" width="720" height="416" loading="lazy" decoding="async"></div>
+                    <article class="project is-featured reveal" data-cat="hardware" data-full="assets/images/optimized/p-fire-alarm-lg.webp" tabindex="0">
+                        <div class="project-media"><picture><source media="(max-width: 640px)" srcset="assets/images/optimized/t-fire-alarm-sm.webp"><img src="assets/images/optimized/t-fire-alarm-sq.webp" data-wide="assets/images/optimized/t-fire-alarm-sm.webp" data-square="assets/images/optimized/t-fire-alarm-sq.webp" alt="Fire alarm system prototype" width="760" height="760" decoding="async"></picture></div>
                         <div class="project-body">
                             <span class="project-cat">Hardware &amp; IoT</span>
                             <h3 class="project-title">Fire Alarm System</h3>
@@ -241,7 +257,7 @@
                     </article>
 
                     <article class="project reveal" data-cat="hardware" data-full="assets/images/optimized/p-carpark-lg.webp" tabindex="0">
-                        <div class="project-media"><img src="assets/images/optimized/p-carpark-sm.webp" alt="Online carpark system with LED screen" width="720" height="483" loading="lazy" decoding="async"></div>
+                        <div class="project-media"><img src="assets/images/optimized/t-carpark-sm.webp" alt="Online carpark system with LED screen" width="800" height="500" loading="lazy" decoding="async"></div>
                         <div class="project-body">
                             <span class="project-cat">Hardware &amp; IoT</span>
                             <h3 class="project-title">Carpark System Online</h3>
@@ -251,7 +267,7 @@
                     </article>
 
                     <article class="project reveal" data-cat="software" data-full="assets/images/optimized/p-scheduler-lg.webp" tabindex="0">
-                        <div class="project-media"><img src="assets/images/optimized/p-scheduler-sm.webp" alt="Multilevel preemptive scheduler GUI" width="720" height="338" loading="lazy" decoding="async"></div>
+                        <div class="project-media"><img src="assets/images/optimized/t-scheduler-sm.webp" alt="Multilevel preemptive scheduler GUI" width="800" height="500" loading="lazy" decoding="async"></div>
                         <div class="project-body">
                             <span class="project-cat">Software</span>
                             <h3 class="project-title">Multilevel Preemptive Scheduler</h3>
@@ -261,7 +277,7 @@
                     </article>
 
                     <article class="project reveal" data-cat="web" data-full="assets/images/optimized/p-lab-system-lg.webp" tabindex="0">
-                        <div class="project-media"><img src="assets/images/optimized/p-lab-system-sm.webp" alt="Laboratory management system login" width="720" height="413" loading="lazy" decoding="async"></div>
+                        <div class="project-media"><img src="assets/images/optimized/t-lab-system-sm.webp" alt="Laboratory management system login" width="800" height="500" loading="lazy" decoding="async"></div>
                         <div class="project-body">
                             <span class="project-cat">Web</span>
                             <h3 class="project-title">Laboratory System</h3>
@@ -271,7 +287,7 @@
                     </article>
 
                     <article class="project reveal" data-cat="software" data-full="assets/images/optimized/p-root-finder-lg.webp" tabindex="0">
-                        <div class="project-media"><img src="assets/images/optimized/p-root-finder-sm.webp" alt="Python root finder application" width="720" height="431" loading="lazy" decoding="async"></div>
+                        <div class="project-media"><img src="assets/images/optimized/t-root-finder-sm.webp" alt="Python root finder application" width="800" height="500" loading="lazy" decoding="async"></div>
                         <div class="project-body">
                             <span class="project-cat">Software</span>
                             <h3 class="project-title">Python Root Finder</h3>
@@ -281,7 +297,7 @@
                     </article>
 
                     <article class="project reveal" data-cat="software" data-full="assets/images/optimized/p-library-lg.webp" tabindex="0">
-                        <div class="project-media"><img src="assets/images/optimized/p-library-sm.webp" alt="Library management system" width="720" height="432" loading="lazy" decoding="async"></div>
+                        <div class="project-media"><img src="assets/images/optimized/t-library-sm.webp" alt="Library management system" width="800" height="500" loading="lazy" decoding="async"></div>
                         <div class="project-body">
                             <span class="project-cat">Software</span>
                             <h3 class="project-title">Library Management System</h3>
@@ -291,7 +307,7 @@
                     </article>
 
                     <article class="project reveal" data-cat="hardware" data-full="assets/images/optimized/p-segment-lg.webp" tabindex="0">
-                        <div class="project-media"><img src="assets/images/optimized/p-segment-sm.webp" alt="16-segment display circuit" width="720" height="993" loading="lazy" decoding="async"></div>
+                        <div class="project-media"><img src="assets/images/optimized/t-segment-sm.webp" alt="16-segment display circuit" width="800" height="500" loading="lazy" decoding="async"></div>
                         <div class="project-body">
                             <span class="project-cat">Hardware &amp; IoT</span>
                             <h3 class="project-title">16 Segment Logic</h3>
@@ -301,7 +317,7 @@
                     </article>
 
                     <article class="project reveal" data-cat="web" data-full="assets/images/optimized/p-calculator-lg.webp" tabindex="0">
-                        <div class="project-media"><img src="assets/images/optimized/p-calculator-sm.webp" alt="Dark-themed arithmetic calculator" width="720" height="345" loading="lazy" decoding="async"></div>
+                        <div class="project-media"><img src="assets/images/optimized/t-calculator-sm.webp" alt="Dark-themed arithmetic calculator" width="800" height="500" loading="lazy" decoding="async"></div>
                         <div class="project-body">
                             <span class="project-cat">Web</span>
                             <h3 class="project-title">Arithmetic Calculator</h3>
@@ -311,7 +327,7 @@
                     </article>
 
                     <article class="project reveal" data-cat="web" data-full="assets/images/optimized/p-jsp-lg.webp" tabindex="0">
-                        <div class="project-media"><img src="assets/images/optimized/p-jsp-sm.webp" alt="JSP web application" width="720" height="509" loading="lazy" decoding="async"></div>
+                        <div class="project-media"><img src="assets/images/optimized/t-jsp-sm.webp" alt="JSP web application" width="800" height="500" loading="lazy" decoding="async"></div>
                         <div class="project-body">
                             <span class="project-cat">Web</span>
                             <h3 class="project-title">JSP Web Application</h3>
@@ -321,7 +337,7 @@
                     </article>
 
                     <article class="project reveal" data-cat="software" data-full="assets/images/optimized/p-rental-lg.webp" tabindex="0">
-                        <div class="project-media"><img src="assets/images/optimized/p-rental-sm.webp" alt="Console rental house system" width="720" height="369" loading="lazy" decoding="async"></div>
+                        <div class="project-media"><img src="assets/images/optimized/t-rental-sm.webp" alt="Console rental house system" width="800" height="500" loading="lazy" decoding="async"></div>
                         <div class="project-body">
                             <span class="project-cat">Software</span>
                             <h3 class="project-title">Rental House System</h3>
@@ -331,7 +347,7 @@
                     </article>
 
                     <article class="project reveal" data-cat="web" data-full="assets/images/optimized/p-about-me-lg.webp" tabindex="0">
-                        <div class="project-media"><img src="assets/images/optimized/p-about-me-sm.webp" alt="About Me web page" width="720" height="360" loading="lazy" decoding="async"></div>
+                        <div class="project-media"><img src="assets/images/optimized/t-about-me-sm.webp" alt="About Me web page" width="800" height="500" loading="lazy" decoding="async"></div>
                         <div class="project-body">
                             <span class="project-cat">Web</span>
                             <h3 class="project-title">About Me Page</h3>
@@ -365,13 +381,19 @@
 
                     <article class="card spotlight reveal" style="--d:1">
                         <h3><svg class="icon"><use href="#i-layers"/></svg>Tools &amp; platforms</h3>
-                        <div class="tags">
-                            <span class="tag">Arduino</span>
-                            <span class="tag">ESP32</span>
-                            <span class="tag">NetBeans</span>
-                            <span class="tag">MATLAB</span>
-                            <span class="tag">Turbo C++</span>
-                            <span class="tag">After Effects</span>
+                        <div class="tool-groups">
+                            <div>
+                                <h4>Hardware &amp; IoT</h4>
+                                <div class="tags"><span class="tag">Arduino</span><span class="tag">ESP32</span><span class="tag">Sensors</span></div>
+                            </div>
+                            <div>
+                                <h4>Development</h4>
+                                <div class="tags"><span class="tag">NetBeans</span><span class="tag">MATLAB</span><span class="tag">Turbo C++</span><span class="tag">Java Swing</span><span class="tag">JSP</span></div>
+                            </div>
+                            <div>
+                                <h4>Creative</h4>
+                                <div class="tags"><span class="tag">After Effects</span><span class="tag">Video Editing</span></div>
+                            </div>
                         </div>
                     </article>
 
@@ -406,7 +428,7 @@
                 </header>
 
                 <div class="cert-grid" id="certGrid">
-                    <button class="cert reveal" data-cat="recognition" data-full="assets/images/optimized/c-recognition-compesa-creative-team-lg.webp" data-title="Creative Team, COMPESA A.Y. 2024–2025">
+                    <button class="cert is-featured reveal" data-cat="recognition" data-full="assets/images/optimized/c-recognition-compesa-creative-team-lg.webp" data-title="Creative Team, COMPESA A.Y. 2024–2025">
                         <img src="assets/images/optimized/c-recognition-compesa-creative-team-sm.webp" alt="Certificate of Recognition: Creative Team, COMPESA A.Y. 2024–2025" width="720" height="509" loading="lazy" decoding="async">
                         <span class="cert-info"><span class="cert-label">Recognition</span><span class="cert-title">Creative Team, COMPESA A.Y. 2024–2025</span></span>
                         <svg class="icon cert-zoom"><use href="#i-expand"/></svg>
