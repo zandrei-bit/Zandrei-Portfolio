@@ -1,55 +1,85 @@
-# Numerical Methods Graphing Tool
+# Zandrei Dunque — Portfolio
 
-A Python application for visualizing and solving equations using various numerical methods.
+Personal portfolio of **Zandrei Carl M. Dunque**, a Computer Engineering student from Tagbilaran City, Bohol, Philippines. I work where hardware meets software: web apps, sensor-driven IoT systems and desktop tools, plus video editing on the side.
+
+The site is a single page built from scratch with **HTML, CSS and JavaScript**. It has no framework and no build step.
+
+## What's inside
+
+| Section | Contents |
+|---|---|
+| **About** | Background, education and interests |
+| **Skills** | Languages, tools and platforms, specializations |
+| **Projects** | 11 projects with filters for web, software, and hardware & IoT |
+| **Demos** | Video walkthroughs of selected projects |
+| **Certificates** | 17 certificates and awards, filterable by type |
+| **Contact** | Email, phone and location |
+
+### Featured projects
+
+| Project | Area | Built with |
+|---|---|---|
+| Fire Alarm System: fire detection with real-time alerts through Telegram | Hardware & IoT | Arduino, sensors |
+| Carpark System Online: smart parking with LED display and live slot status | Hardware & IoT | ESP32, sensors |
+| 16 Segment Logic: digital logic driving a 16-segment display | Hardware | Electronics |
+| Multilevel Preemptive Scheduler: CPU scheduling simulator with a GUI | Software | Python |
+| Python Root Finder: solves equations and graphs the results | Software | Python, numerical methods |
+| Library Management System: book tracking, users and lending | Software | Java Swing, database |
+| Rental House System: console reservation and booking system | Software | C++ |
+| Laboratory System: role-based portals for admins, teachers and students | Web | Java, JavaScript, database |
+| JSP Web Application: multi-page app with dynamic routing | Web | Java, JSP |
+| Arithmetic Calculator | Web | Java, HTML, CSS |
+| About Me Page | Web | HTML, CSS |
 
 ## Features
-- Graphical visualization of functions
-- Multiple numerical methods for root finding:
-  - Bisection Method
-  - Secant Method
-  - Newton-Raphson Method
-  - Regula Falsi Method
-  - Incremental Method
-- Interactive GUI with draggable annotations
-- Support for both equation and data point inputs
-- System of equations solver
 
-## Requirements
-- Python 3.7 or higher
-- Required packages listed in `requirements.txt`
+- **Responsive** on phones, tablets and desktops, including phones turned sideways
+- **Light and dark themes** that remember your choice; all text meets WCAG contrast
+- **Image viewer** for projects and certificates, with a thumbnail strip, keyboard arrows, swipe and a full-size view
+- **Video player** for the project demos
+- **Fast loading**: WebP images sized per screen, lazy loading, fonts that don't block the first paint, and cache headers
+- **Smooth animations** that stay on the GPU, pause when off screen and respect "reduce motion"
+- Counts of projects, demos and certificates update automatically from the page
 
-## Installation
-1. Clone this repository:
+## Run it locally
+
+Open `index.html` in a browser, or serve the folder so everything behaves as it does online:
+
 ```bash
-git clone https://github.com/YOUR_USERNAME/graphing.git
-cd graphing
+python -m http.server 8000
 ```
 
-2. Install required packages:
-```bash
-pip install -r requirements.txt
+Then visit http://localhost:8000.
+
+## Project structure
+
+```
+index.html            the whole page
+assets/css/           main.css (layout and components), effects.css (animations)
+assets/js/            main.js (menu, filters, viewer, player), effects.js (hero effects)
+assets/images/        source photos; optimized/ holds the WebP files the site uses
+assets/videos/        demo videos
+scripts/              Python scripts that generate the WebP images and thumbnails
+netlify.toml          hosting settings and cache headers
 ```
 
-## Usage
-Run the application:
+## Regenerating images
+
+The scripts in `scripts/` rebuild the optimized images from the source photos. They need Python 3 with Pillow; the demo thumbnails also need OpenCV.
+
 ```bash
-python graph.py
+pip install pillow opencv-python
+python scripts/optimize_images.py        # compressed WebP copies of the photos
+python scripts/make_thumbnails.py        # project thumbnails
+python scripts/make_demo_thumbnails.py   # demo video thumbnails
+python scripts/make_cert_small.py        # small certificate thumbnails
 ```
 
-### Input Format
-- Enter equations using Python syntax
-- Examples:
-  - `x**3 - x - 2`
-  - `sqrt(x)`
-  - `sin(x)`
-  - `exp(x)`
+## Deploying
 
-### Features
-- Set lower and upper limits for the graph
-- Adjust step size for calculations
-- Choose between different numerical methods
-- View detailed iteration tables
-- Drag and reposition annotations
+The site deploys to Netlify as-is (`netlify.toml` publishes the repository root). Any static host also works.
 
-## License
-MIT License
+## Contact
+
+- Email: carldunque2003@gmail.com
+- GitHub: [@zandrei-bit](https://github.com/zandrei-bit)
