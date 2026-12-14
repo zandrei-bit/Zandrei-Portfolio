@@ -411,11 +411,16 @@
             $$('button', strip).forEach(function (b, n) { b.classList.toggle('is-active', n === index); });
             var active = strip.children[index];
             // keep the active thumbnail in view (grid on desktop, single row on phones)
-            if (active) strip.scrollTo({
-                left: active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2,
-                top: active.offsetTop - (strip.clientHeight - active.offsetHeight) / 2,
-                behavior: reduceMotion ? 'auto' : 'smooth'
-            });
+            if (active) {
+                var sl = strip.scrollLeft, st = strip.scrollTop;
+                var outX = active.offsetLeft < sl || active.offsetLeft + active.offsetWidth > sl + strip.clientWidth;
+                var outY = active.offsetTop < st || active.offsetTop + active.offsetHeight > st + strip.clientHeight;
+                if (outX || outY) strip.scrollTo({
+                    left: outX ? active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2 : sl,
+                    top: outY ? active.offsetTop - (strip.clientHeight - active.offsetHeight) / 2 : st,
+                    behavior: reduceMotion ? 'auto' : 'smooth'
+                });
+            }
 
             // Decode the full image off-screen first, then swap it in, so it never
             // pops in half-drawn or at the wrong size.
@@ -479,10 +484,39 @@
             else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.stopPropagation();
         }, true);
 
+        // The details text differs in length per item. Reserve room for the tallest one in
+        // this list so the thumbnail grid below never jumps when switching items.
+        var measured = '';
+        function lockTextHeight() {
+            var key = text.clientWidth + ':' + list.length + ':' + (list[0] && list[0].className);
+            if (!text.clientWidth || key === measured) return;
+            measured = key;
+            var probe = text.cloneNode(false);
+            probe.removeAttribute('id');
+            probe.removeAttribute('aria-live');
+            probe.className = 'viewer-text';
+            probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;min-height:0;width:' + text.clientWidth + 'px';
+            text.parentNode.appendChild(probe);
+            var tallest = 0;
+            list.forEach(function (item) {
+                probe.innerHTML = '';
+                probe.appendChild(details(item));
+                probe.firstChild && probe.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+                tallest = Math.max(tallest, probe.offsetHeight);
+            });
+            probe.remove();
+            text.style.minHeight = tallest + 'px';
+        }
+        if (window.ResizeObserver) new ResizeObserver(function () {
+            if (!modal.hidden) lockTextHeight();
+        }).observe(text);
+
         function open(item, sel) {
             list = visible(sel);
             buildStrip();
             openModal(modal);
+            measured = '';
+            lockTextHeight();
             show(list.indexOf(item));
         }
 

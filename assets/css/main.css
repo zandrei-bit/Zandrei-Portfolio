@@ -33,15 +33,19 @@
 }
 
 [data-theme="light"] {
-    --bg: #f7f7fb;
+    /* Deeper accents so coloured text and the gradient stay readable on white */
+    --accent: #5b4bdb;
+    --accent-2: #0e7490;
+    --accent-grad: linear-gradient(120deg, #6655ee 0%, #4161e6 50%, #08799d 100%);
+    --bg: #f4f5fa;
     --bg-soft: #ffffff;
-    --surface: rgba(255, 255, 255, 0.75);
-    --surface-2: #ffffff;
-    --border: rgba(20, 20, 50, 0.08);
-    --border-strong: rgba(20, 20, 50, 0.16);
+    --surface: #ffffff;
+    --surface-2: #f1f2f8;
+    --border: rgba(20, 20, 50, 0.12);
+    --border-strong: rgba(20, 20, 50, 0.22);
     --text: #12131c;
-    --text-2: #4b4e63;
-    --text-3: #81849a;
+    --text-2: #444759;
+    --text-3: #5f6278;
     --shadow: 0 20px 45px -22px rgba(40, 40, 90, 0.25);
     --grid-line: rgba(20, 20, 60, 0.05);
     --blob-1: rgba(124, 108, 255, 0.2);
@@ -576,7 +580,9 @@ nav[aria-label="Primary"] { margin-left: auto; }
     color: rgb(var(--c1));
 }
 .cert-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--c2)); box-shadow: 0 0 0 3px rgb(var(--c2) / .2); }
-[data-theme="light"] .cert-label { filter: brightness(.8) saturate(1.2); }
+/* light mode: darker shade of each category colour for readable labels */
+[data-theme="light"] .cert-label { color: color-mix(in srgb, rgb(var(--c1)) 55%, #000); }
+[data-theme="light"] .cert-label::before { background: color-mix(in srgb, rgb(var(--c2)) 75%, #000); }
 .cert-title {
     font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--text);
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -956,3 +962,10 @@ nav[aria-label="Primary"] { margin-left: auto; }
     .hero-in, .js .reveal { opacity: 1; transform: none; }
     .marquee-track { animation: none; }
 }
+
+/* ---------- Light mode: give cards and controls a visible edge ---------- */
+[data-theme="light"] :is(.card, .project, .cert, .demo, .filters, .contact-panel, .contact-list li):not(:hover) {
+    box-shadow: 0 1px 2px rgba(20, 20, 50, .06), 0 10px 28px -16px rgba(20, 20, 50, .18);
+}
+[data-theme="light"] :is(.stack li, .tag, .filter .count) { background: #eceef6; }
+[data-theme="light"] .marquee { background: rgba(255, 255, 255, .7); }
