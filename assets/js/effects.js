@@ -14,7 +14,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         var intro = $('#intro');
-        if (intro) setTimeout(function () { intro.remove(); }, root.classList.contains('no-intro') ? 0 : 2200);
+        if (intro) setTimeout(function () { intro.remove(); }, root.classList.contains('no-intro') ? 0 : 1300);
 
         splitTitles();
         indexItems();
@@ -210,9 +210,12 @@
             ticking = true;
             requestAnimationFrame(function () {
                 var y = window.scrollY;
-                if (y < window.innerHeight * 1.2) {
-                    visual.style.translate = '0 ' + (y * 0.14).toFixed(1) + 'px';
-                    copy.style.translate = '0 ' + (y * 0.05).toFixed(1) + 'px';
+                // stacked layout (phones, tablets): the photo would slide over the text below it
+                var stacked = visual.offsetTop + visual.offsetHeight <= copy.offsetTop;
+                if (stacked) visual.style.translate = copy.style.translate = '';
+                else if (y < window.innerHeight * 1.2) {
+                    visual.style.translate = '0 ' + (y * 0.08).toFixed(1) + 'px';
+                    copy.style.translate = '0 ' + (y * 0.03).toFixed(1) + 'px';
                 }
                 ticking = false;
             });

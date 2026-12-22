@@ -241,6 +241,8 @@ nav[aria-label="Primary"] { margin-left: auto; }
     line-height: 1.04; letter-spacing: -0.035em; font-weight: 800;
 }
 .hero-line { display: block; margin-top: 10px; font-size: .62em; font-weight: 700; color: var(--text-2); letter-spacing: -0.03em; }
+/* one line always, so typing never pushes the page down on tiny phones */
+@media (max-width: 359px) { .hero-line { font-size: .56em; white-space: nowrap; } }
 .typed { color: var(--text); }
 .caret {
     display: inline-block; width: 3px; height: .9em; margin-left: 4px; vertical-align: -0.08em;
@@ -474,7 +476,7 @@ nav[aria-label="Primary"] { margin-left: auto; }
 .project.is-featured .project-media { flex: 0 0 56%; aspect-ratio: auto; min-height: 100%; }
 .project.is-featured .project-body { justify-content: center; padding: 32px; }
 .project.is-featured .project-title { font-size: 24px; }
-.project.is-featured .project-desc { font-size: 15.5px; -webkit-line-clamp: 5; }
+.project.is-featured .project-desc { font-size: 15.5px; }
 .project.is-featured .stack { margin-top: 0; padding-top: 22px; }
 .project-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--bg-soft); }
 .project-media picture { display: contents; }
@@ -492,7 +494,6 @@ nav[aria-label="Primary"] { margin-left: auto; }
 .project-title { margin-top: 8px; font-size: 18.5px; font-weight: 700; letter-spacing: -0.015em; }
 .project-desc {
     margin-top: 8px; font-size: 14.5px; color: var(--text-2);
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 18px; }
 .stack li { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); }
@@ -511,7 +512,7 @@ nav[aria-label="Primary"] { margin-left: auto; }
 .bars i::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent-grad);
     transform-origin: 0 50%; transform: scaleX(0);
-    transition: transform 1.4s var(--ease);
+    transition: transform .9s var(--ease);
 }
 .bars li:nth-child(2) i::after { transition-delay: .1s; }
 .bars li:nth-child(3) i::after { transition-delay: .2s; }
@@ -588,7 +589,6 @@ nav[aria-label="Primary"] { margin-left: auto; }
 [data-theme="light"] .cert-label::before { background: color-mix(in srgb, rgb(var(--c2)) 75%, #000); }
 .cert-title {
     font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--text);
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .cert-zoom {
     position: absolute; z-index: 1; top: 10px; right: 10px; width: 30px; height: 30px; padding: 7px;
@@ -850,7 +850,7 @@ nav[aria-label="Primary"] { margin-left: auto; }
 .toast.is-shown { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- Scroll reveal ---------- */
-.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease), border-color .35s, box-shadow .5s var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
+.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .6s var(--ease), transform .6s var(--ease), border-color .35s, box-shadow .5s var(--ease); transition-delay: calc(var(--d, 0) * 60ms); }
 .js .reveal.is-visible { opacity: 1; transform: none; }
 .js .reveal.is-visible:hover { transition-delay: 0s; }
 .js .project.reveal.is-visible:hover, .js .project.reveal.is-visible:focus-visible { transform: translateY(-6px); }
@@ -1009,5 +1009,5 @@ nav[aria-label="Primary"] { margin-left: auto; }
 [data-theme="light"] :is(.card, .project, .cert, .demo, .filters, .contact-panel, .contact-list li):not(:hover) {
     box-shadow: 0 1px 2px rgba(20, 20, 50, .06), 0 10px 28px -16px rgba(20, 20, 50, .18);
 }
-[data-theme="light"] :is(.stack li, .tag, .filter .count) { background: #eceef6; }
+[data-theme="light"] :is(.stack li, .tag, .filter:not(.is-active) .count) { background: #eceef6; }
 [data-theme="light"] .marquee { background: rgba(255, 255, 255, .7); }

@@ -4,7 +4,8 @@
    clip-path and filter (one-off), so it stays GPU-friendly.
    ========================================================= */
 
-:root { --intro: 1.1s; }
+/* Keep --intro in step with introDelay in main.js */
+:root { --intro: .55s; }
 html.no-intro { --intro: 0s; }
 
 /* ---------- Intro (first visit per session) ---------- */
@@ -13,20 +14,20 @@ html.no-intro { --intro: 0s; }
     display: grid; place-items: center;
     background: var(--bg);
     clip-path: inset(0 0 0 0);
-    animation: introOut .9s var(--ease) 1.05s forwards;
+    animation: introOut .6s var(--ease) .55s forwards;
 }
 html.no-intro .intro { display: none; }
 .intro-inner { display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .intro-logo { display: flex; align-items: center; gap: 14px; }
-.intro .brand-mark { width: 56px; height: 56px; border-radius: 16px; font-size: 26px; animation: introMark .9s var(--ease) both; }
+.intro .brand-mark { width: 56px; height: 56px; border-radius: 16px; font-size: 26px; animation: introMark .5s var(--ease) both; }
 .intro-name { display: inline-flex; overflow: hidden; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
-.intro-name span { display: inline-block; animation: introLetter .7s var(--ease) both; animation-delay: calc(var(--i) * 45ms + 200ms); }
+.intro-name span { display: inline-block; animation: introLetter .4s var(--ease) both; animation-delay: calc(var(--i) * 22ms + 60ms); }
 .intro-name .accent { color: var(--accent-2); }
 .intro-line { position: relative; width: 170px; height: 2px; border-radius: 2px; overflow: hidden; background: var(--border); }
 .intro-line::after {
     content: ""; position: absolute; inset: 0; background: var(--accent-grad);
     transform-origin: 0 50%; transform: scaleX(0);
-    animation: introLoad .85s var(--ease) .15s forwards;
+    animation: introLoad .5s var(--ease) .05s forwards;
 }
 @keyframes introMark { from { transform: scale(.4) rotate(-30deg); opacity: 0; } }
 @keyframes introLetter { from { transform: translateY(110%); } }
@@ -34,10 +35,10 @@ html.no-intro .intro { display: none; }
 @keyframes introOut { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
 
 /* ---------- Page entrance ---------- */
-.nav { animation: navIn .9s var(--ease) both; animation-delay: calc(var(--intro) - .1s); }
+.nav { animation: navIn .6s var(--ease) both; animation-delay: calc(var(--intro) - .1s); }
 @keyframes navIn { from { transform: translateY(-100%); opacity: 0; } }
-.hero-in { filter: blur(12px); animation-delay: calc(var(--d, 0) * 120ms + 150ms + var(--intro)); }
-@keyframes rise { to { opacity: 1; transform: none; filter: none; } }
+.hero-in { animation-duration: .65s; animation-delay: calc(var(--d, 0) * 60ms + var(--intro)); }
+@keyframes rise { to { opacity: 1; transform: none; } }
 
 /* ---------- Hero ---------- */
 .hero-canvas {
@@ -79,8 +80,8 @@ html.no-intro .intro { display: none; }
 .split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
 .split .w > span {
     display: inline-block; transform: translateY(105%);
-    transition: transform 1s var(--ease);
-    transition-delay: calc(var(--i, 0) * 60ms + 120ms);
+    transition: transform .65s var(--ease);
+    transition-delay: calc(var(--i, 0) * 35ms);
 }
 .is-visible .split .w > span { transform: none; }
 
@@ -94,8 +95,8 @@ html.no-intro .intro { display: none; }
 /* ---------- Staggered list items ---------- */
 .js .reveal:not(.is-visible) :is(.tag, .stack li, .facts li, .specs li, .contact-list li) { opacity: 0; }
 .js .reveal.is-visible :is(.tag, .stack li, .facts li, .specs li, .contact-list li) {
-    animation: itemIn .65s var(--ease) both;
-    animation-delay: calc(var(--i, 0) * 60ms + 280ms);
+    animation: itemIn .45s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 35ms + 100ms);
 }
 @keyframes itemIn { from { opacity: 0; translate: 0 12px; scale: .95; } to { opacity: 1; translate: none; scale: 1; } }
 
@@ -103,9 +104,9 @@ html.no-intro .intro { display: none; }
 .js .cert.reveal:not(.is-visible) { transform: translateY(30px) scale(.94); }
 .js .demo.reveal:not(.is-visible) { transform: translateY(40px) scale(.96); }
 .js .project.reveal .project-media img {
-    --wd: calc(var(--d, 0) * 90ms + 150ms);
+    --wd: calc(var(--d, 0) * 60ms);
     clip-path: inset(100% 0 0 0); scale: 1.18;
-    transition: clip-path 1.1s var(--ease) var(--wd), scale 1.5s var(--ease) var(--wd), transform .8s var(--ease);
+    transition: clip-path .7s var(--ease) var(--wd), scale .9s var(--ease) var(--wd), transform .8s var(--ease);
 }
 .js .project.reveal.is-visible .project-media img { clip-path: inset(0 0 0 0); scale: 1; }
 
@@ -159,7 +160,6 @@ html.modal-open .cursor-glow { opacity: 0; }
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
     .intro, .hero-canvas, .cursor-glow { display: none !important; }
-    .hero-in { filter: none; }
     .split .w > span { transform: none; }
     .js .project.reveal .project-media img { clip-path: none; scale: 1; }
     .js .reveal :is(.tag, .stack li, .facts li, .specs li, .contact-list li) { opacity: 1; animation: none; }

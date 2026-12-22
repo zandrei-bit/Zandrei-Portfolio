@@ -7,7 +7,7 @@
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Extra wait while the first-visit intro plays (see effects.css)
-    var introDelay = root.classList.contains('no-intro') ? 0 : 1100;
+    var introDelay = root.classList.contains('no-intro') ? 0 : 550; // keep in step with --intro in effects.css
     var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
     var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
 
@@ -125,7 +125,7 @@
                 entry.target.classList.add('is-visible');
                 io.unobserve(entry.target);
             });
-        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        }, { threshold: 0, rootMargin: '0px 0px 60px 0px' });
 
         // Stagger cards that sit in the same grid row
         $$('.project-grid, .cert-grid').forEach(function (grid) {
@@ -149,7 +149,7 @@
             counters.forEach(function (el) {
                 var target = parseInt(el.dataset.target, 10) || 0;
                 var start = performance.now();
-                var dur = 1400;
+                var dur = 1000;
                 (function tick(now) {
                     var t = Math.min((now - start) / dur, 1);
                     var eased = 1 - Math.pow(1 - t, 3);
@@ -157,7 +157,7 @@
                     if (t < 1) requestAnimationFrame(tick);
                 })(start);
             });
-        }, 750 + introDelay);
+        }, 250 + introDelay);
     }
 
     /* ---------- Typing effect ---------- */
