@@ -837,8 +837,6 @@ nav[aria-label="Primary"] { margin-left: auto; }
     border-radius: 14px; background: #000; box-shadow: 0 24px 50px -20px #000;
     transition: opacity .3s ease;
 }
-.player-frame.is-loading video { opacity: .55; }
-.player-frame .spinner { top: calc(50% - 20px); }
 
 .toast {
     position: fixed; left: 50%; bottom: 28px; z-index: 400;

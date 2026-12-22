@@ -609,13 +609,10 @@
         var modal = $('#player');
         var video = $('#playerVideo');
         var title = $('#playerTitle');
-        var frame = $('.player-frame', modal);
         if (!modal) return;
 
-        video.addEventListener('loadeddata', function () { frame.classList.remove('is-loading'); });
         $$('.demo').forEach(function (btn) {
             btn.addEventListener('click', function () {
-                frame.classList.add('is-loading');
                 video.src = encodeURI(btn.getAttribute('data-video'));
                 title.textContent = btn.getAttribute('data-title');
                 openModal(modal);
