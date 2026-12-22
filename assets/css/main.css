@@ -58,6 +58,7 @@
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
 html.modal-open { overflow: hidden; }
 body {
+    position: relative; /* the backdrop spans the whole page */
     margin: 0;
     font-family: var(--font);
     font-size: 16px;
@@ -95,22 +96,28 @@ ul, dl, dd { margin: 0; padding: 0; list-style: none; }
 .skip-link:focus { top: 16px; }
 
 /* ---------- Background ---------- */
-.backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+/* Scrolls with the page on purpose: a fixed full-screen background has to be blended
+   with the whole page on every scrolled frame, which made scrolling feel laggy. Glows behind the lower sections cost the same, so only the hero has them. */
+.backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .backdrop-grid {
-    position: absolute; inset: 0;
+    position: absolute; inset: 0 0 auto; height: 100vh;
+    /* The page colour fades the grid out: same look as a mask, without the per-frame cost */
     background-image:
+        radial-gradient(ellipse 80% 60% at 50% 0%, transparent 30%, var(--bg) 75%),
         linear-gradient(var(--grid-line) 1px, transparent 1px),
         linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: 64px 64px;
-    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
-    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+    background-size: 100% 100%, 64px 64px, 64px 64px;
 }
 .blob {
     position: absolute; border-radius: 50%;
-    filter: blur(90px); will-change: transform;
+    will-change: transform;
+    background: radial-gradient(closest-side,
+        color-mix(in srgb, var(--blob) 98%, transparent) 0%, color-mix(in srgb, var(--blob) 94%, transparent) 20%, color-mix(in srgb, var(--blob) 88%, transparent) 30%, color-mix(in srgb, var(--blob) 77%, transparent) 40%, color-mix(in srgb, var(--blob) 60%, transparent) 50%,
+        color-mix(in srgb, var(--blob) 41%, transparent) 60%, color-mix(in srgb, var(--blob) 25%, transparent) 70%, color-mix(in srgb, var(--blob) 12%, transparent) 80%, color-mix(in srgb, var(--blob) 5%, transparent) 90%, transparent 100%);
 }
-.blob-1 { width: 560px; height: 560px; background: var(--blob-1); top: -180px; left: -120px; animation: drift 22s var(--ease) infinite alternate; }
-.blob-2 { width: 480px; height: 480px; background: var(--blob-2); top: 120px; right: -160px; animation: drift 26s var(--ease) infinite alternate-reverse; }
+/* Soft gradients instead of filter: blur(), which is redone on every scrolled frame */
+.blob-1 { --blob: var(--blob-1); width: 920px; height: 920px; top: -360px; left: -300px; animation: drift 22s var(--ease) infinite alternate; }
+.blob-2 { --blob: var(--blob-2); width: 840px; height: 840px; top: -60px; right: -340px; animation: drift 26s var(--ease) infinite alternate-reverse; }
 @keyframes drift {
     0% { transform: translate3d(0, 0, 0) scale(1); }
     50% { transform: translate3d(80px, 60px, 0) scale(1.08); }
