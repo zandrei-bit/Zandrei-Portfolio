@@ -16,7 +16,7 @@
     --border-strong: rgba(255, 255, 255, 0.16);
     --text: #ececf3;
     --text-2: #a3a5b8;
-    --text-3: #6f7287;
+    --text-3: #8a8da3;
     --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6);
     --grid-line: rgba(255, 255, 255, 0.045);
     --blob-1: rgba(124, 108, 255, 0.28);
@@ -518,6 +518,8 @@ nav[aria-label="Primary"] { margin-left: auto; }
 .bars li:nth-child(4) i::after { transition-delay: .3s; }
 .bars li:nth-child(5) i::after { transition-delay: .4s; }
 .skills-langs.is-visible .bars i::after { transform: scaleX(var(--s, 0)); }
+.bars small { grid-column: 1 / -1; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--text-3); }
+.card .bars-note { margin-top: 6px; font-size: 13.5px; color: var(--text-3); }
 .specs { display: grid; gap: 12px; margin-top: 20px; }
 .specs li {
     display: flex; gap: 14px; align-items: center;
@@ -581,6 +583,7 @@ nav[aria-label="Primary"] { margin-left: auto; }
 }
 .cert-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--c2)); box-shadow: 0 0 0 3px rgb(var(--c2) / .2); }
 /* light mode: darker shade of each category colour for readable labels */
+[data-theme="dark"] .cert-label { color: color-mix(in srgb, rgb(var(--c1)) 85%, #fff); }
 [data-theme="light"] .cert-label { color: color-mix(in srgb, rgb(var(--c1)) 55%, #000); }
 [data-theme="light"] .cert-label::before { background: color-mix(in srgb, rgb(var(--c2)) 75%, #000); }
 .cert-title {
@@ -913,6 +916,7 @@ nav[aria-label="Primary"] { margin-left: auto; }
     .cert.is-featured .cert-media { aspect-ratio: 16 / 8; }
     .cert-info { padding: 10px 11px 12px; gap: 4px; }
     .cert-label { font-size: 10.5px; gap: 5px; }
+    .eyebrow { font-size: clamp(11.5px, 3.5vw, 13.5px); }
     .cert-title { font-size: 12px; }
     .cert.is-featured .cert-title { font-size: 14px; }
     .cert-zoom { display: none; }

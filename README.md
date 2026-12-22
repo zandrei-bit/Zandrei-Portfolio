@@ -2,7 +2,7 @@
 
 **Live site: https://zandrei-bit.github.io/Zandrei-Portfolio/**
 
-Personal portfolio of **Zandrei Carl M. Dunque**, a Computer Engineering student from Tagbilaran City, Bohol, Philippines. I work where hardware meets software: web apps, sensor-driven IoT systems and desktop tools, plus video editing on the side.
+Personal portfolio of **Zandrei Carl M. Dunque**, a 4th-year Computer Engineering student from Tagbilaran City, Bohol, Philippines. I work where hardware meets software: web apps, sensor-driven IoT systems and desktop tools, plus video editing on the side.
 
 The site is a single page built from scratch with **HTML, CSS and JavaScript**. It has no framework and no build step.
 
@@ -75,6 +75,7 @@ python scripts/optimize_images.py        # compressed WebP copies of the photos
 python scripts/make_thumbnails.py        # project thumbnails
 python scripts/make_demo_thumbnails.py   # demo video thumbnails
 python scripts/make_cert_small.py        # small certificate thumbnails
+python scripts/make_share_card.py        # image shown when the link is shared
 ```
 
 ## Deploying
